@@ -1,0 +1,408 @@
+<title>客訴派單系統使用與維護指南</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: a field manual — sticky section rail on wide screens, one reading column, figures in their own scroll boxes */
+:root{
+  --bg:#f3f5f4; --surface:#ffffff; --fg:#14201c; --muted:#56635e; --line:#d6dedb;
+  --accent:#0b6e62; --accent-soft:#dcefea; --warn:#a4560a; --warn-soft:#fbeedd; --ink-soft:#e9eeec;
+  --font-body:"Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;
+  --font-mono:"IBM Plex Mono",Consolas,"Cascadia Mono",monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1614; --surface:#16201d; --fg:#e3ebe7; --muted:#97a8a1; --line:#2c3935;
+  --accent:#4cc3b3; --accent-soft:#143430; --warn:#f0a95b; --warn-soft:#3a2a17; --ink-soft:#1c2825; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1614; --surface:#16201d; --fg:#e3ebe7; --muted:#97a8a1; --line:#2c3935;
+  --accent:#4cc3b3; --accent-soft:#143430; --warn:#f0a95b; --warn-soft:#3a2a17; --ink-soft:#1c2825; color-scheme:dark}
+
+body{background:var(--bg);color:var(--fg);font-family:var(--font-body);font-size:15.5px;line-height:1.75}
+.hero{background:var(--surface);border-bottom:1px solid var(--line)}
+.hero .in{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:44px 30px}
+.eyebrow{font-size:12.5px;letter-spacing:.12em;color:var(--accent);font-weight:700}
+h1{font-size:clamp(28px,4.4vw,40px);font-weight:900;line-height:1.25;margin:8px 0 12px;text-wrap:balance}
+.lede{color:var(--muted);font-size:16.5px;max-width:62ch;margin:0}
+.facts{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.fact{display:flex;align-items:baseline;gap:8px;background:var(--ink-soft);border-radius:10px;padding:8px 14px}
+.fact b{font-size:20px;font-variant-numeric:tabular-nums}
+.fact span{font-size:13px;color:var(--muted)}
+
+.layout{max-width:1080px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:12px 80px;display:grid;grid-template-columns:190px minmax(0,1fr);gap:48px}
+nav.rail{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;padding-top:36px}
+nav.rail ol{list-style:none;margin:0;padding:0;border-left:2px solid var(--line)}
+nav.rail a{display:block;padding:5px 0 5px 14px;margin-left:-2px;border-left:2px solid transparent;color:var(--muted);text-decoration:none;font-size:14px}
+nav.rail a:hover,nav.rail a:focus-visible{color:var(--accent);border-left-color:var(--accent);outline:none}
+@media (max-width:820px){.layout{grid-template-columns:1fr;gap:0}nav.rail{position:static;padding-top:20px}nav.rail ol{display:flex;flex-wrap:wrap;gap:6px;border:0}nav.rail a{border:1px solid var(--line);border-radius:999px;padding:3px 12px;margin:0;background:var(--surface)}}
+
+main{min-width:0}
+section{padding-top:36px}
+h2{font-size:22px;margin:0 0 12px;display:flex;align-items:center;gap:10px;text-wrap:balance}
+h2 .no{font-family:var(--font-mono);font-size:13px;color:var(--accent);background:var(--accent-soft);border-radius:6px;padding:1px 7px}
+h3{font-size:16px;margin:22px 0 8px}
+p{margin:8px 0;max-width:68ch}
+code{font-family:var(--font-mono);font-size:.88em;background:var(--accent-soft);padding:1px 6px;border-radius:4px}
+
+figure{margin:14px 0 6px;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px 14px 10px}
+figure .scroll{overflow-x:auto}
+figure svg{display:block;width:100%;min-width:620px;height:auto;color:var(--fg)}
+figcaption{font-size:13.5px;color:var(--muted);margin-top:8px}
+svg text{font-family:var(--font-body);fill:currentColor}
+svg .box{fill:var(--surface);stroke:currentColor;stroke-opacity:.55;stroke-width:1.25}
+svg .zone{fill:none;stroke:var(--line);stroke-width:1.5}
+svg .note{fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.25}
+svg .hot{fill:var(--accent-soft);stroke:var(--accent);stroke-width:2}
+svg .ln{stroke:currentColor;stroke-opacity:.55;stroke-width:1.3;fill:none}
+svg .dash{stroke:var(--accent);stroke-width:1.3;fill:none;stroke-dasharray:5 4}
+svg .back{stroke:var(--warn);stroke-width:1.5;fill:none}
+svg .t{font-size:13px} svg .tb{font-size:13.5px;font-weight:700} svg .ts{font-size:11.5px;fill:var(--muted)}
+svg .ta{font-size:11.5px;fill:var(--accent)} svg .tw{font-size:11.5px;fill:var(--warn)}
+
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+.role{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:16px 18px;min-width:0}
+.role h3{margin:0 0 8px;font-size:15.5px;display:flex;align-items:center;gap:8px}
+.role h3 .dot{width:9px;height:9px;border-radius:50%;background:var(--accent)}
+.role ol{margin:0;padding-left:1.25em}
+.role li{margin:5px 0}
+
+.tbl{overflow-x:auto;margin:12px 0;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{text-align:left;vertical-align:top;padding:10px 14px;border-bottom:1px solid var(--line)}
+tr:last-child td{border-bottom:0}
+th{font-size:12.5px;letter-spacing:.06em;color:var(--muted);font-weight:500;background:var(--ink-soft)}
+td.col{font-family:var(--font-mono);font-weight:500;color:var(--accent);width:2.2em}
+td.when{white-space:nowrap}
+.tag{display:inline-block;font-size:12px;padding:1px 9px;border-radius:999px;white-space:nowrap;border:1px solid var(--line)}
+.tag.auto{background:var(--accent-soft);color:var(--accent);border-color:transparent}
+.tag.hand{background:var(--ink-soft)}
+.to{font-weight:500}
+.cmd{font-family:var(--font-mono);font-size:13px;background:var(--ink-soft);border-radius:6px;padding:2px 8px;white-space:nowrap}
+
+.steps{list-style:none;counter-reset:s;padding:0;margin:12px 0;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:30px 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px 16px}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:var(--accent);color:var(--surface);font-weight:700;font-size:13.5px;display:grid;place-items:center}
+.idcopy{display:inline-flex;align-items:center;gap:8px}
+.idcopy button{font:inherit;font-size:12.5px;border:1px solid var(--line);background:var(--surface);color:var(--fg);border-radius:6px;padding:1px 10px;cursor:pointer}
+.idcopy button:hover{border-color:var(--accent);color:var(--accent)}
+ul.plain{padding-left:1.2em}
+ul.plain li{margin:6px 0}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+footer{color:var(--muted);font-size:13px;margin-top:48px}
+/* 本次更新標示：橘色小標籤＋表格左側細色條，不改版面 */
+.new{display:inline-block;font-size:11px;font-weight:700;line-height:1.6;color:var(--warn);background:var(--warn-soft);border-radius:999px;padding:0 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+tr.upd td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
+.updates{margin-top:22px;border-left:3px solid var(--warn);background:var(--warn-soft);border-radius:0 10px 10px 0;padding:10px 16px;max-width:68ch}
+.updates b{color:var(--warn);font-size:13.5px}
+.updates ul{margin:4px 0 0;padding-left:1.2em;font-size:14px}
+.updates li{margin:3px 0}
+.updates a{color:inherit;text-decoration:underline;text-decoration-color:var(--warn);text-underline-offset:3px}
+</style>
+
+<header class="hero"><div class="in">
+  <div class="eyebrow">使用與維護指南</div>
+  <h1>客訴派單系統使用與維護指南</h1>
+  <p class="lede">這套系統用 Google 試算表記錄客訴案件，透過 LINE 機器人私訊負責人、通知群組，上班日 09:00 準時彙整案件進度。</p>
+  <div class="facts">
+    <div class="fact"><b>4</b><span>種 LINE 通知</span></div>
+    <div class="fact"><b>09:00</b><span>上班日彙整</span></div>
+    <div class="fact"><b>進度</b><span>群組隨時查</span></div>
+  </div>
+  <div class="updates"><b>12/21 更新</b>（標示 <span class="new">新</span> 的地方）
+    <ul>
+      <li>結案不再發群組通知，改列在下次彙整的「已結案」清單，省 LINE 額度（<a href="#notify">通知對照表</a>）</li>
+      <li>每日彙整照人事行政局辦公日曆，只在上班日發；沒有任何案件變動的日子不發；群組打「進度」隨時看彙整，不扣額度（<a href="#daily">每日彙整</a>）</li>
+    </ul>
+  </div>
+</div></header>
+
+<div class="layout">
+<nav class="rail" aria-label="目錄"><ol>
+  <li><a href="#flow">案件流程</a></li>
+  <li><a href="#roles">各角色怎麼做</a></li>
+  <li><a href="#notify">通知對照表</a></li>
+  <li><a href="#daily">每日彙整</a></li>
+  <li><a href="#bind">LINE 綁定</a></li>
+  <li><a href="#lineupdate">LINE 更新案件</a></li>
+  <li><a href="#arch">系統架構</a></li>
+  <li><a href="#columns">欄位說明</a></li>
+  <li><a href="#admin">管理與維護</a></li>
+</ol></nav>
+
+<main>
+<section id="flow">
+<h2><span class="no">01</span>案件流程</h2>
+<figure><div class="scroll">
+<svg viewBox="0 0 760 548" role="img" aria-label="結案後列入下次彙整的已結案清單，不另發群組通知">
+  <defs>
+    <marker id="fa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" fill-opacity=".6"/></marker>
+    <marker id="fn" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--accent)"/></marker>
+    <marker id="fb" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" style="fill:var(--warn)"/></marker>
+  </defs>
+  <text class="tb" x="24" y="28" style="font-size:15px">結案後列入下次彙整的已結案清單，不另發群組通知</text>
+  <text class="ts" x="270" y="52" text-anchor="middle">表格上發生的事</text>
+  <text class="ts" x="605" y="52" text-anchor="middle">發出的 LINE 通知</text>
+  <path class="ln" d="M270 122V150" marker-end="url(#fa)"/><path class="ln" d="M270 238V270" marker-end="url(#fa)"/>
+  <path class="ln" d="M270 330V362" marker-end="url(#fa)"/><path class="ln" d="M270 422V454" marker-end="url(#fa)"/>
+  <path class="dash" d="M390 196H468" marker-end="url(#fn)"/><path class="dash" d="M390 301H468" marker-end="url(#fn)"/>
+  <path class="dash" d="M390 393H468" marker-end="url(#fn)"/><path class="dash" d="M390 485H468" marker-end="url(#fn)"/>
+
+  <rect class="box" x="150" y="64" width="240" height="58" rx="8"/>
+  <text class="tb" x="270" y="88" text-anchor="middle">① 在 B 欄填店家</text>
+  <text class="ts" x="270" y="109" text-anchor="middle">自動填 A 進線時間</text>
+
+  <polygon class="box" points="270,154 390,196 270,238 150,196"/>
+  <text class="t" x="270" y="200" text-anchor="middle">5 分鐘內有指派 D 欄？</text>
+  <text class="ta" x="429" y="188" text-anchor="middle">沒有</text>
+  <text class="ts" x="282" y="259">指派後</text>
+  <rect class="note" x="470" y="170" width="270" height="52" rx="8"/>
+  <text class="t" x="605" y="192" text-anchor="middle">⏰ 群組：案件尚未指派負責人</text>
+  <text class="ts" x="605" y="211" text-anchor="middle">每件只提醒一次，指派後照常往下走</text>
+
+  <rect class="box" x="150" y="272" width="240" height="58" rx="8"/>
+  <text class="tb" x="270" y="296" text-anchor="middle">② 通知負責人</text>
+  <text class="ts" x="270" y="317" text-anchor="middle">E＝已通知、F＝處理中</text>
+  <rect class="note" x="470" y="275" width="270" height="52" rx="8"/>
+  <text class="t" x="605" y="297" text-anchor="middle">🟠 私訊負責人：店家反應問題</text>
+  <text class="ts" x="605" y="316" text-anchor="middle">還沒綁定 LINE 的話，改發群組</text>
+
+  <rect class="box" x="150" y="364" width="240" height="58" rx="8"/>
+  <text class="tb" x="270" y="388" text-anchor="middle">③ 處理中</text>
+  <text class="ts" x="270" y="409" text-anchor="middle">上班日 09:00 列入彙整</text>
+  <rect class="note" x="470" y="367" width="270" height="52" rx="8"/>
+  <text class="t" x="605" y="389" text-anchor="middle">🟢 上班日 09:00 群組＋負責人彙整</text>
+  <text class="ts" x="605" y="408" text-anchor="middle">進線超過 2 天的另外列出提醒</text>
+  <path class="back" d="M150 380H70V406H148" marker-end="url(#fb)"/>
+  <text class="tw" x="16" y="440" style="font-weight:700">改 D 欄負責人</text>
+  <text class="tw" x="16" y="456">🔄 私訊新負責人</text>
+
+  <rect class="hot" x="150" y="456" width="240" height="58" rx="8"/>
+  <text class="tb" x="270" y="480" text-anchor="middle">④ 負責人結案</text>
+  <text class="ts" x="270" y="501" text-anchor="middle">表格改 F，或在 LINE 回「結案」</text>
+  <rect class="note" x="470" y="459" width="270" height="52" rx="8"/>
+  <text class="t" x="605" y="481" text-anchor="middle">✅ 列入下次彙整的已結案清單</text>
+  <text class="ts" x="605" y="500" text-anchor="middle">G 自動填結案日期，不另發群組通知</text>
+</svg></div>
+<figcaption>左邊是表格上的狀態，右邊虛線連到的是那一步發出的 LINE 通知。處理中隨時可以改 D 欄換人，新的負責人會收到私訊。③、④ 也可以不開表格，直接在 LINE 更新，見「LINE 更新案件」。想隨時看進度，在群組打「進度」。</figcaption>
+</figure>
+</section>
+
+<section id="roles">
+<h2><span class="no">02</span>各角色怎麼做</h2>
+<div class="roles">
+  <div class="role"><h3><span class="dot"></span>建案人員（接到客訴的人）</h3><ol>
+    <li>在新的一列填 B 店家，A 進線時間會自動填好</li>
+    <li>填 C 客訴內容</li>
+    <li>在 D 選負責人，負責人會馬上收到私訊</li>
+    <li>要換人處理時，直接把 D 改成別人，新的負責人會收到私訊</li>
+  </ol></div>
+  <div class="role"><h3><span class="dot"></span>負責人</h3><ol>
+    <li>收到 🟠 私訊後開始處理</li>
+    <li>處理進度可以寫在 H，或在 LINE 回覆通知、輸入「編號-處理內容」</li>
+    <li>處理完：在表格先填 H 再把 F 改成「已結案」，或在 LINE 回「結案-處理結果」；不會另外通知群組，會列在下次彙整的「已結案」清單<span class="new">新</span></li>
+  </ol></div>
+  <div class="role"><h3><span class="dot"></span>管理員</h3><ol>
+    <li>核對負責人名單的暱稱，確認是本人</li>
+    <li>改程式後依「管理與維護」的規則儲存或部署</li>
+  </ol></div>
+</div>
+</section>
+
+<section id="notify">
+<h2><span class="no">03</span>通知對照表</h2>
+<p>系統一共會發 4 種 LINE 通知。</p>
+<div class="tbl"><table>
+<thead><tr><th>什麼時候</th><th>通知</th><th>發給誰</th></tr></thead>
+<tbody>
+<tr><td>建立後 5 分鐘還沒指派</td><td>⏰ 案件尚未指派負責人</td><td class="to">群組</td></tr>
+<tr><td>B、C、D 都填好</td><td>🟠 店家反應問題</td><td class="to">負責人私訊</td></tr>
+<tr><td>已通知的案件改了 D 負責人</td><td>🔄 案件轉給你負責</td><td class="to">新負責人私訊</td></tr>
+<tr class="upd"><td class="when">上班日 09:00<span class="new">新</span></td><td>🟢 問題處理進度彙整</td><td class="to">群組＋每位負責人私訊</td></tr>
+</tbody></table></div>
+<p>結案不再發群組通知<span class="new">新</span>：結案的案件會列在下次彙整的「✅ 上次彙整後已結案」，想馬上看就在群組打「進度」。</p>
+<p>🟠、🔄 私訊的最後會附上 LINE 更新案件的操作說明。在 LINE 更新案件、打「進度」時，機器人回的訊息不算在 4 種通知裡，也不扣 LINE 額度。</p>
+</section>
+
+<section id="daily">
+<h2><span class="no">04</span>每日彙整</h2>
+<p>上班日 09:00 準時發送，誤差約 1 分鐘<span class="new">新</span>：</p>
+<ul class="plain">
+  <li>上班日照人事行政局公布的「政府行政機關辦公日曆表」：國定假日、補假、週末不發，補班的週六照發</li>
+  <li>沒有未結案件、上次彙整後也沒有新結案的案件時不發，不扣額度</li>
+  <li>颱風假是臨時宣布的，不在辦公日曆裡，那天會照常發</li>
+</ul>
+<div class="tbl"><table>
+<thead><tr><th>發給誰</th><th>內容</th></tr></thead>
+<tbody>
+<tr class="upd"><td class="when to">群組</td><td>所有未結案件；進線超過 2 天的改列在「🚨 超過 2 天未處理完畢」，不會在「⏳ 尚未完成」重複出現；沒有未結案件但有新結案時，顯示「🎉 今日所有問題皆已處理完畢」。最後列出「✅ 上次彙整後已結案」：上次群組彙整之後結案的案件，含處理結果<span class="new">新</span></td></tr>
+<tr><td class="when to">每位負責人（私訊）</td><td>只有自己的未結案件；沒有未結案件的人不發</td></tr>
+</tbody></table></div>
+<h3>隨時查進度：打「進度」<span class="new">新</span></h3>
+<p>不用等到 09:00，傳「進度」或「彙整」，機器人會馬上回覆一份群組彙整。用的是回覆，<b>不扣 LINE 額度</b>。</p>
+<div class="tbl"><table>
+<thead><tr><th>在哪裡傳</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td class="when">負責人群組</td><td>群組收到彙整（含上次彙整後已結案）；之後的「已結案」清單從這時候重新算</td></tr>
+<tr><td class="when">已綁定的人私訊機器人</td><td>只回給自己看，內容一樣；不影響群組的「已結案」清單</td></tr>
+<tr><td class="when">其他群組、沒綁定的人</td><td>不回應</td></tr>
+</tbody></table></div>
+<ul class="plain">
+  <li>LINE 額度用完時，09:00 的彙整會發不出去，但打「進度」照樣能用；沒發出去的已結案案件會留到下次彙整再列出</li>
+  <li>案件太多、訊息超過 LINE 字數上限時，會列到上限為止，最後顯示「…另有 N 件，請看表格」</li>
+</ul>
+</section>
+
+<section id="bind">
+<h2><span class="no">05</span>LINE 綁定</h2>
+<p>每位負責人都要綁定一次，系統才能私訊他們。</p>
+<ol class="steps">
+  <li><span>加入客服 LINE@ 好友，會收到綁定說明</span></li>
+  <li><span>在和客服 LINE@ 的私訊裡傳送「綁定-你的名字」（在群組裡傳不會有反應）</span></li>
+  <li><span>收到 ✅ 回覆就完成了，負責人名單會自動新增一列</span></li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>傳送的內容</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td><span class="cmd">綁定-王小明</span></td><td>綁定為「王小明」；全形「－」、前後多空格也可以</td></tr>
+<tr><td><span class="cmd">登記-王小明</span></td><td>和「綁定」效果一樣</td></tr>
+<tr><td><span class="cmd">綁定 王小明</span>（沒加 -）、<span class="cmd">綁定</span></td><td>提示正確格式</td></tr>
+<tr><td>已綁定的人再傳一次相同名字</td><td>告知已綁定，不會重複新增</td></tr>
+<tr><td>已綁定的人傳不同名字</td><td>改成新名字，客訴表 D 欄的舊名字也一起換成新名字，機器人會回覆換了幾筆、有沒有失敗</td></tr>
+<tr><td>名字已被別的 LINE 帳號綁走</td><td>拒絕，請聯絡管理員</td></tr>
+<tr><td>其他訊息</td><td>已綁定的人當成更新案件處理（見下一節）；沒綁定的人不回應</td></tr>
+</tbody></table></div>
+</section>
+
+<section id="lineupdate">
+<h2><span class="no">06</span>LINE 更新案件</h2>
+<p>負責人不用開表格，在和客服 LINE@ 的私訊裡就能記錄處理進度、直接結案。只能更新<b>自己負責、還沒結案</b>的案件。</p>
+<h3>方法一：用案件清單（推薦，通知多也不用找）</h3>
+<ol class="steps">
+  <li><span>傳送「案件」，收到自己所有未結案件的清單，每筆有編號</span></li>
+  <li><span>記錄進度：傳送「編號-處理內容」，例如 <span class="cmd">1-已聯絡店家</span></span></li>
+  <li><span>結案：傳送「結案-編號-處理結果」，例如 <span class="cmd">結案-1-已更換新品</span></span></li>
+</ol>
+<h3>方法二：回覆案件通知</h3>
+<ol class="steps">
+  <li><span>長按 🟠 或 🔄 通知 → 回覆</span></li>
+  <li><span>直接輸入處理內容；完成時輸入「結案-處理結果」</span></li>
+</ol>
+<div class="tbl"><table>
+<thead><tr><th>傳送的內容</th><th>結果</th></tr></thead>
+<tbody>
+<tr><td><span class="cmd">案件</span>、<span class="cmd">我的案件</span>、<span class="cmd">查詢</span></td><td>列出自己的未結案件和編號</td></tr>
+<tr><td><span class="cmd">1-已聯絡店家</span></td><td>寫進 H 處理結果；多次傳送會一行一行往下加；F 空白時自動改成「處理中」</td></tr>
+<tr class="upd"><td><span class="cmd">結案-1-已更換新品</span></td><td>寫進 H，F 改「已結案」，G 自動填日期；列入下次彙整的已結案清單，不另發群組通知<span class="new">新</span></td></tr>
+<tr><td><span class="cmd">1 已聯絡店家</span>（沒加 -）</td><td>不會寫入，提示正確格式</td></tr>
+<tr><td>清單上沒有的編號</td><td>請他重新傳「案件」看最新清單</td></tr>
+<tr><td>案件已結案、已刪除或轉給別人</td><td>回覆找不到這筆案件</td></tr>
+</tbody></table></div>
+<ul class="plain">
+  <li>編號對應的是<b>最後一次傳「案件」時看到的清單</b>，中途有案件結案，編號也不會跑掉</li>
+  <li>系統更新前發出的通知不能用「回覆」更新，請用方法一</li>
+  <li>還沒綁定、通知改發到群組的案件，要到表格填寫</li>
+</ul>
+</section>
+
+<section id="arch">
+<h2><span class="no">07</span>系統架構</h2>
+<figure><div class="scroll">
+<svg viewBox="0 0 760 336" role="img" aria-label="表格變動經 Apps Script 推播到 LINE，綁定訊息寫回名單">
+  <defs><marker id="aa" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="currentColor" fill-opacity=".6"/></marker></defs>
+  <text class="tb" x="24" y="30" style="font-size:15px">表格變動經 Apps Script 推播到 LINE，綁定訊息寫回名單</text>
+  <rect class="zone" x="24" y="52" width="200" height="260" rx="8"/>
+  <text class="tb" x="124" y="78" text-anchor="middle">Google 試算表</text>
+  <rect class="box" x="40" y="92" width="168" height="56" rx="8"/>
+  <text class="tb" x="124" y="116" text-anchor="middle">客訴派單與追蹤表</text>
+  <text class="ts" x="124" y="134" text-anchor="middle">A～H 欄，一列一件案件</text>
+  <rect class="box" x="40" y="212" width="168" height="56" rx="8"/>
+  <text class="tb" x="124" y="236" text-anchor="middle">負責人名單</text>
+  <text class="ts" x="124" y="254" text-anchor="middle">名字、LINE ID、暱稱</text>
+
+  <rect class="zone" x="280" y="52" width="200" height="260" rx="8"/>
+  <text class="tb" x="380" y="78" text-anchor="middle">Apps Script</text>
+  <rect class="box" x="296" y="92" width="168" height="44" rx="6"/>
+  <text class="tb" x="380" y="110" text-anchor="middle">onSheetEdit</text><text class="ts" x="380" y="127" text-anchor="middle">有人編輯表格時</text>
+  <rect class="box" x="296" y="148" width="168" height="44" rx="6"/>
+  <text class="tb" x="380" y="166" text-anchor="middle">checkUnassigned</text><text class="ts" x="380" y="183" text-anchor="middle">每分鐘</text>
+  <rect class="box" x="296" y="204" width="168" height="44" rx="6"/>
+  <text class="tb" x="380" y="222" text-anchor="middle">sendDailySummary</text><text class="ts" x="380" y="239" text-anchor="middle">上班日 09:00／打「進度」</text>
+  <rect class="box" x="296" y="260" width="168" height="44" rx="6"/>
+  <text class="tb" x="380" y="278" text-anchor="middle">doPost</text><text class="ts" x="380" y="295" text-anchor="middle">有人傳訊息給機器人時</text>
+
+  <rect class="zone" x="536" y="52" width="200" height="260" rx="8"/>
+  <text class="tb" x="636" y="78" text-anchor="middle">LINE</text>
+  <rect class="note" x="552" y="92" width="168" height="40" rx="6"/><text class="t" x="636" y="116" text-anchor="middle">負責人私訊</text>
+  <rect class="note" x="552" y="144" width="168" height="40" rx="6"/><text class="t" x="636" y="168" text-anchor="middle">群組</text>
+  <rect class="box" x="552" y="260" width="168" height="40" rx="6"/><text class="t" x="636" y="284" text-anchor="middle">私訊／群組打「進度」</text>
+
+  <path class="ln" d="M208 114H294" marker-end="url(#aa)"/><text class="ts" x="251" y="106" text-anchor="middle">編輯／讀取</text>
+  <path class="ln" d="M208 226H294" marker-end="url(#aa)"/><text class="ts" x="251" y="218" text-anchor="middle">查 LINE ID</text>
+  <path class="ln" d="M294 262H210" marker-end="url(#aa)"/><text class="ts" x="251" y="284" text-anchor="middle">寫入綁定／案件</text>
+  <path class="ln" d="M480 170L550 112" marker-end="url(#aa)"/><path class="ln" d="M480 170L550 164" marker-end="url(#aa)"/>
+  <text class="ts" x="508" y="192" text-anchor="middle">推播</text>
+  <path class="ln" d="M550 280H466" marker-end="url(#aa)"/><text class="ts" x="508" y="272" text-anchor="middle">Webhook</text>
+</svg></div>
+<figcaption>前三個函式把表格的變化推播到 LINE；doPost 方向相反，把人員在 LINE 上的「綁定」訊息寫回負責人名單，「案件更新」訊息寫回客訴表；群組打「進度」時，用回覆把彙整發回群組。Apps Script 在 Google 的伺服器上執行，不需要任何人的電腦開著。</figcaption>
+</figure>
+</section>
+
+<section id="columns">
+<h2><span class="no">08</span>欄位說明</h2>
+<p>客訴表共 A～H 八欄，其中 A、E、G 由程式自動填。</p>
+<h3>客訴派單與追蹤表</h3>
+<div class="tbl"><table>
+<thead><tr><th>欄</th><th>內容</th><th>誰填</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td class="col">A</td><td>進線時間</td><td><span class="tag auto">自動</span></td><td>填 B 欄時自動帶入當下時間</td></tr>
+<tr><td class="col">B</td><td>店家名稱</td><td><span class="tag hand">手動</span></td><td>新案件從這裡開始填</td></tr>
+<tr><td class="col">C</td><td>客訴內容</td><td><span class="tag hand">手動</span></td><td></td></tr>
+<tr><td class="col">D</td><td>指派負責人</td><td><span class="tag hand">手動（下拉選單）</span></td><td>名字要跟負責人名單 A 欄完全一樣；改成別人會私訊新的負責人</td></tr>
+<tr><td class="col">E</td><td>LINE 通知狀態</td><td><span class="tag auto">自動</span></td><td>已通知／已通知（群組）／已提醒指派</td></tr>
+<tr><td class="col">F</td><td>處理狀態</td><td><span class="tag auto">自動</span> <span class="tag hand">負責人</span></td><td>通知後自動變「處理中」，處理完由負責人改成「已結案」，或在 LINE 結案</td></tr>
+<tr><td class="col">G</td><td>結案日期</td><td><span class="tag auto">自動</span></td><td>F 改成已結案或在 LINE 結案時自動填入；彙整用它判斷哪些案件是上次彙整後結案的</td></tr>
+<tr><td class="col">H</td><td>處理結果與備註</td><td><span class="tag hand">負責人</span> <span class="tag auto">LINE</span></td><td>改成已結案前先填，會帶進彙整的已結案清單；在 LINE 更新的內容會一行一行往下加</td></tr>
+</tbody></table></div>
+<h3>負責人名單</h3>
+<div class="tbl"><table>
+<thead><tr><th>欄</th><th>內容</th><th>誰填</th><th>說明</th></tr></thead>
+<tbody>
+<tr><td class="col">A</td><td>負責人名字</td><td><span class="tag auto">綁定時</span></td><td>人員傳「綁定-名字」時寫入</td></tr>
+<tr><td class="col">B</td><td>LINE userId</td><td><span class="tag auto">自動</span></td><td>發私訊用，不要手動改</td></tr>
+<tr><td class="col">C</td><td>LINE 暱稱</td><td><span class="tag auto">自動</span></td><td>給管理員核對是不是本人</td></tr>
+<tr><td class="col">D</td><td>登記時間</td><td><span class="tag auto">自動</span></td><td></td></tr>
+</tbody></table></div>
+</section>
+
+<section id="admin">
+<h2><span class="no">09</span>管理與維護</h2>
+<p>在 Apps Script 編輯器上方選函式，按「執行」即可：</p>
+<div class="tbl"><table>
+<thead><tr><th>函式</th><th>用途</th></tr></thead>
+<tbody>
+<tr><td><code>setupTriggers</code></td><td>一次建好 2 個觸發條件，並刪掉舊的；重複執行不會重複建立</td></tr>
+<tr><td><code>stopAllTriggers</code></td><td>緊急停止：刪除所有觸發條件，自動通知全部停下；恢復時再執行 setupTriggers</td></tr>
+<tr><td><code>sendDailySummary</code></td><td>馬上發一次每日彙整（會扣額度），可以用來測試；不影響當天 09:00 的自動發送。只想看內容，在群組打「進度」就好</td></tr>
+<tr><td><code>setupPeopleSheet</code></td><td>建立「負責人名單」分頁</td></tr>
+</tbody></table></div>
+<p>setupTriggers 建立的觸發條件：</p>
+<div class="tbl"><table>
+<thead><tr><th>函式</th><th>什麼時候執行</th><th>負責</th></tr></thead>
+<tbody>
+<tr><td><code>onSheetEdit</code></td><td class="when">有人編輯試算表時</td><td>自動填時間、新案件／改負責人通知、結案填日期</td></tr>
+<tr><td><code>checkUnassigned</code></td><td class="when">每分鐘</td><td>未指派提醒＋上班日 09:00 整點彙整</td></tr>
+</tbody></table></div>
+<h3>其他設定</h3>
+<ul class="plain">
+  <li>上班日資料：每月第一次發彙整時，程式自動從政府資料開放平臺下載人事行政局的辦公日曆，不用手動更新；下載失敗時沿用上次的資料，從來沒下載成功就照週一到週五<span class="new">新</span></li>
+  <li>時區：試算表「檔案 → 設定」和 Apps Script「專案設定」都要是 (GMT+08:00) 台北，否則分鐘數和天數會算錯</li>
+  <li>可調整的設定（程式最上面）：<code>DAILY_HOUR</code> 每日彙整時間、<code>UNASSIGNED_MINUTES</code> 未指派幾分鐘提醒、<code>LINE_HOWTO</code> 通知最後附的 LINE 操作說明</li>
+  <li>改到 LINE 收訊息的部分（綁定、LINE 更新案件、打「進度」）要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效；其他功能存檔就生效</li>
+  <li>LINE 免費方案每月 200 則推播，<b>發到群組按人數計算</b>（7 人群組發 1 則扣 7 則）；機器人回覆訊息不扣額度。用量在 LINE Official Account Manager 的「分析」或「用量」頁查看</li>
+  <li>會扣額度：⏰ 未指派提醒（群組）、🟠／🔄 私訊（沒綁定改發群組時按群組人數算）、上班日 09:00 彙整（群組＋每位有未結案件的負責人）。不扣額度：打「進度」、「案件」、在 LINE 更新案件、綁定<span class="new">新</span></li>
+</ul>
+<footer>內容依「客訴派單系統使用與維護指南」文件整理，2026/12/21 更新。</footer>
+</section>
+</main>
+</div>
+
