@@ -112,6 +112,7 @@ tr.upd td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
     <ul>
       <li>結案不再發群組通知，改列在下次彙整的「已結案」清單，省 LINE 額度（<a href="#notify">通知對照表</a>）</li>
       <li>每日彙整照人事行政局辦公日曆，只在上班日發；沒有任何案件變動的日子不發；群組打「進度」隨時看彙整，不扣額度（<a href="#daily">每日彙整</a>）</li>
+      <li>國定假日、週末、平日下班時間有人私訊官方帳號，自動回覆「非客服上班時間」，連假會自動加上日期；文字可以在「非上班時間自動回覆」分頁自己改（<a href="#notify">通知對照表</a>）</li>
     </ul>
   </div>
 </div></header>
@@ -220,7 +221,24 @@ tr.upd td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 <tr class="upd"><td class="when">上班日 09:00<span class="new">新</span></td><td>🟢 問題處理進度彙整</td><td class="to">群組＋每位負責人私訊</td></tr>
 </tbody></table></div>
 <p>結案不再發群組通知<span class="new">新</span>：結案的案件會列在下次彙整的「✅ 上次彙整後已結案」，想馬上看就在群組打「進度」。</p>
-<p>🟠、🔄 私訊的最後會附上 LINE 更新案件的操作說明。在 LINE 更新案件、打「進度」時，機器人回的訊息不算在 4 種通知裡，也不扣 LINE 額度。</p>
+<h3>非上班時間自動回覆<span class="new">新</span></h3>
+<p>沒綁定的人私訊官方帳號時，依時間回覆試算表「非上班時間自動回覆」分頁 <b>B 欄</b>的文字：</p>
+<div class="tbl"><table>
+<thead><tr><th>什麼時候</th><th>回覆</th></tr></thead>
+<tbody>
+<tr><td class="when">國定假日、週末</td><td>B2 的文字；照人事行政局辦公日曆，補班日不算假日</td></tr>
+<tr><td class="when">3 天以上連假</td><td>B2 最後再加上 B3，例如「12/25-12/27為連續假期，客服人員均無上班。」：<code>{日期}</code> 會自動換成這次連假的日期</td></tr>
+<tr><td class="when">平日 08:00 前、17:00 後</td><td>B4 的文字</td></tr>
+<tr><td class="when">平日 08:00-17:00</td><td>不回覆</td></tr>
+</tbody></table></div>
+<ul class="plain">
+  <li>要改回覆內容：直接改 B 欄；要換行在儲存格裡按 Alt + Enter，或貼到上方公式列；格子留空就不回覆（B3 留空就不加連假說明）</li>
+  <li>同一個人同一天只回一次；已綁定的負責人不會收到</li>
+  <li>颱風假是臨時宣布的，不在辦公日曆裡，當天不會自動回覆，需要的話到 LINE 後台臨時開自動回應</li>
+  <li>平日上班時間在程式「設定」檔的 <code>SERVICE_START</code>、<code>SERVICE_END</code></li>
+  <li>用回覆發送，不扣 LINE 額度。LINE 後台如果也有開「自動回應訊息」，客人會收到兩則，擇一使用即可</li>
+</ul>
+<p>🟠、🔄 私訊的最後會附上 LINE 更新案件的操作說明。在 LINE 更新案件、打「進度」、非上班時間自動回覆時，機器人回的訊息不算在 4 種通知裡，也不扣 LINE 額度。</p>
 </section>
 
 <section id="daily">
@@ -384,6 +402,7 @@ tr.upd td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
 <tr><td><code>stopAllTriggers</code></td><td>緊急停止：刪除所有觸發條件，自動通知全部停下；恢復時再執行 setupTriggers</td></tr>
 <tr><td><code>sendDailySummary</code></td><td>馬上發一次每日彙整（會扣額度），可以用來測試；不影響當天 09:00 的自動發送。只想看內容，在群組打「進度」就好</td></tr>
 <tr><td><code>setupPeopleSheet</code></td><td>建立「負責人名單」分頁</td></tr>
+<tr class="upd"><td><code>setupOffHoursSheet</code><span class="new">新</span></td><td>建立「非上班時間自動回覆」分頁（B 欄預設回覆文字）；沒先建立的話，第一次有人在非上班時間私訊時也會自動建立</td></tr>
 </tbody></table></div>
 <p>setupTriggers 建立的觸發條件：</p>
 <div class="tbl"><table>
@@ -397,9 +416,9 @@ tr.upd td:first-child{box-shadow:inset 3px 0 0 var(--warn)}
   <li>上班日資料：每月第一次發彙整時，程式自動從政府資料開放平臺下載人事行政局的辦公日曆，不用手動更新；下載失敗時沿用上次的資料，從來沒下載成功就照週一到週五<span class="new">新</span></li>
   <li>時區：試算表「檔案 → 設定」和 Apps Script「專案設定」都要是 (GMT+08:00) 台北，否則分鐘數和天數會算錯</li>
   <li>可調整的設定（程式最上面）：<code>DAILY_HOUR</code> 每日彙整時間、<code>UNASSIGNED_MINUTES</code> 未指派幾分鐘提醒、<code>LINE_HOWTO</code> 通知最後附的 LINE 操作說明</li>
-  <li>改到 LINE 收訊息的部分（綁定、LINE 更新案件、打「進度」）要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效；其他功能存檔就生效</li>
+  <li>改到 LINE 收訊息的部分（綁定、LINE 更新案件、打「進度」、非上班時間自動回覆）要「部署 → 管理部署作業 → 編輯 → 新版本」才會生效；其他功能存檔就生效</li>
   <li>LINE 免費方案每月 200 則推播，<b>發到群組按人數計算</b>（7 人群組發 1 則扣 7 則）；機器人回覆訊息不扣額度。用量在 LINE Official Account Manager 的「分析」或「用量」頁查看</li>
-  <li>會扣額度：⏰ 未指派提醒（群組）、🟠／🔄 私訊（沒綁定改發群組時按群組人數算）、上班日 09:00 彙整（群組＋每位有未結案件的負責人）。不扣額度：打「進度」、「案件」、在 LINE 更新案件、綁定<span class="new">新</span></li>
+  <li>會扣額度：⏰ 未指派提醒（群組）、🟠／🔄 私訊（沒綁定改發群組時按群組人數算）、上班日 09:00 彙整（群組＋每位有未結案件的負責人）。不扣額度：打「進度」、「案件」、在 LINE 更新案件、綁定、非上班時間自動回覆<span class="new">新</span></li>
 </ul>
 <footer>內容依「客訴派單系統使用與維護指南」文件整理，2026/12/21 更新。</footer>
 </section>
